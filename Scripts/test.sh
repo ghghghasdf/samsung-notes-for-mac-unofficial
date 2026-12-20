@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .build
+xcrun swiftc -parse-as-library -swift-version 5 -target arm64-apple-macosx14.0 \
+  Sources/{Core,Ink,Pen,FolderTree}.swift Tests/ReaderChecks.swift -o .build/ReaderChecks
+.build/ReaderChecks
