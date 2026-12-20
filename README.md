@@ -4,7 +4,7 @@
 
 *An unofficial, read-only macOS viewer for Samsung Notes. Browse synced folders, read handwritten PDF annotations, and copy text or images.*
 
-**[v1.5.0 설치 파일 다운로드](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.5.0-arm64.dmg?raw=1)** · [SHA-256 확인](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.5.0-arm64.dmg.sha256) · [설치 안내](INSTALL.txt)
+**[v1.6.0 설치 파일 다운로드](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.0-arm64.dmg?raw=1)** · [SHA-256 확인](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.0-arm64.dmg.sha256) · [설치 안내](INSTALL.txt)
 
 Apple Silicon(M 시리즈) · macOS 14 이상 · 한국어 인터페이스
 
@@ -12,8 +12,10 @@ Apple Silicon(M 시리즈) · macOS 14 이상 · 한국어 인터페이스
 
 1. DMG 파일을 열고 **Samsung Notes for Mac Unofficial**을 **Applications** 폴더로 드래그합니다.
 2. Finder에서 디스크 이미지를 추출하고 **응용 프로그램** 폴더에서 앱을 실행합니다.
-3. 갤럭시의 삼성노트에서 삼성 클라우드 동기화를 켭니다. Mac 뷰어 왼쪽 아래에서 **삼성 계정**을 누르고, 함께 제공되는 **Samsung Cloud Notes**에서 같은 계정으로 로그인합니다.
-4. 첫 동기화가 끝나면 뷰어로 돌아와 **⌘R**을 누릅니다. 왼쪽에서 폴더를 펼쳐 노트를 선택합니다. 큰 PDF는 처음 열 때 내려받는 데 시간이 걸릴 수 있습니다.
+3. 갤럭시의 삼성노트에서 삼성 클라우드 동기화를 켭니다. Mac 앱 왼쪽 아래의 **삼성 계정 → 삼성 계정으로 로그인**을 선택합니다. macOS가 여는 삼성 인증 화면에서 갤럭시와 같은 계정으로 로그인합니다.
+4. 로그인 후 첫 동기화가 자동으로 시작됩니다. 완료되면 왼쪽에서 폴더를 펼쳐 노트를 선택합니다. 큰 PDF는 처음 열 때 내려받는 데 시간이 걸릴 수 있습니다.
+
+**삼성 계정** 화면에서 연결 상태, 폴더와 필기 개수, 마지막 동기화 시간을 확인할 수 있습니다. **지금 동기화** 또는 **⌘R**로 새 필기를 바로 가져오세요. 앱을 열어 두면 약 15분마다 새 필기를 확인합니다. Samsung Cloud Notes를 별도로 설치하거나 실행할 필요가 없습니다.
 
 Mac에 저장된 PDF나 지원되는 `.sdocx` 파일만 읽으려면 로그인 과정 없이 **파일 열기…**(⌘O)를 선택하세요.
 
@@ -57,7 +59,8 @@ GitHub 계정이 해당 저장소를 읽을 수 있어야 합니다. Mac에 연�
 ## 데이터와 지원 범위
 
 - 뷰어는 읽기 전용입니다. 갤럭시에서 수정한 내용을 Mac으로 불러오며, Mac에서 원본 노트를 편집하거나 변경 사항을 전송하는 기능은 없습니다.
-- 삼성 계정 연결과 동기화는 포함된 Samsung Cloud Notes가 담당합니다. 노트와 첨부 파일은 Mac에 캐시됩니다. 앱을 삭제해도 로그인 정보나 캐시가 남을 수 있습니다. 공유 Mac에서는 사용 후 연결 앱의 로그인 상태와 로컬 데이터를 확인하세요.
+- 새로 로그인하면 앱이 macOS 키체인에 연결 정보를 저장합니다. **삼성 계정 → 로그아웃**으로 이 앱의 로그인 정보를 지울 수 있습니다. 동기화한 노트와 첨부 파일의 로컬 캐시는 남습니다.
+- v1.5.0 이하에서 만든 연결은 내장된 Samsung Cloud Notes 명령줄 도구가 백그라운드에서 처리합니다. **연결 해제**는 이 뷰어에서만 동기화를 중단하고 목록을 숨깁니다. 기존 앱의 로그인 정보와 캐시는 유지됩니다. 다시 로그인하면 새 연결 방식으로 전환됩니다.
 - 잠기거나 암호화된 노트는 목록에서 제외합니다. 일부 텍스트 상자와 펜 효과는 원본과 다르게 보일 수 있습니다. 기본 격자 템플릿은 단색 배경으로 표시하고, 삽입 이미지는 문서 끝에 표시할 수 있습니다.
 - 노트 목록이 비어 있다면 두 기기의 삼성 계정과 동기화 상태를 확인하세요. PDF 배경이 빠져 있다면 인터넷에 연결한 뒤 해당 노트를 다시 열어 보세요.
 
@@ -71,7 +74,7 @@ bash Scripts/build.sh
 bash Scripts/package.sh
 ```
 
-첫 빌드에서는 지정된 버전의 Samsung Cloud Notes와 sdocx 소스 및 의존성을 내려받습니다. 앱은 `.build/`에 생성됩니다. 패키징은 Git에 변경 사항을 커밋한 상태에서 실행하며, DMG와 체크섬은 `dist/`에 생성됩니다.
+첫 테스트에서 Samsung Cloud Notes v1.2.0 소스를 고정된 커밋으로 내려받아 인증과 클라우드 모듈을 컴파일합니다. 빌드는 기존 로그인에 필요한 서명된 도구와 sdocx 소스 및 의존성도 내려받습니다. 앱은 `.build/`에 생성됩니다. 패키징은 Git에 변경 사항을 커밋한 상태에서 실행하며, DMG와 체크섬은 `dist/`에 생성됩니다.
 
 소스와 테스트는 `main` 브랜치에서, 설치 파일은 [`downloads` 브랜치](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/tree/downloads)에서 확인할 수 있습니다.
 
@@ -83,4 +86,4 @@ bash Scripts/package.sh
 
 ## 오픈소스
 
-[Samsung Cloud Notes](https://github.com/Clascheurduturfu/samsung-cloud-notes)는 계정 연결과 동기화를, [sdocx](https://github.com/twangodev/sdocx)는 로컬 파일 변환을 지원합니다. 펜 렌더링에도 두 프로젝트의 파일 형식 연구를 참고했습니다. 사용한 버전과 라이선스는 [서드파티 고지](Licenses/NOTICES.md)에 정리되어 있습니다.
+[Samsung Cloud Notes](https://github.com/Clascheurduturfu/samsung-cloud-notes)의 인증과 동기화 코드를 앱에 통합했습니다. [sdocx](https://github.com/twangodev/sdocx)는 로컬 파일 변환을 지원합니다. 펜 렌더링에도 두 프로젝트의 파일 형식 연구를 참고했습니다. 사용한 버전과 라이선스는 [서드파티 고지](Licenses/NOTICES.md)에 정리되어 있습니다.

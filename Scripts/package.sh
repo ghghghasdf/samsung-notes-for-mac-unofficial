@@ -2,7 +2,7 @@
 # Run after build.sh from a committed checkout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-git diff --quiet HEAD -- Sources Scripts Resources Licenses Tests README.md INSTALL.txt
+git diff --quiet HEAD -- Cloud Sources Scripts Resources Licenses Tests README.md INSTALL.txt
 name=$(plutil -extract CFBundleName raw Resources/Info.plist)
 version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
 src="$PWD/.build/$name.app"

@@ -8,7 +8,8 @@ import AppKit
  @Published var shelf:Shelf?
  @Published var notes=[Note]()
  @Published var bodies=[String:String]()
- static var syncingNow=false
+ @Published var showAccount=false
+ let accounts=Accounts.shared
  static var lastAuto=Date.distantPast
  @Published var filter=""
  @Published var notice="삼성 클라우드 목록을 확인하고 있어요."
@@ -28,7 +29,6 @@ import AppKit
  @Published var showFind=false
  let paper=Paper(frame:.zero)
  var sequence=0
- var fetching=false
  var opened:Task<Preview,Error>?
  var prior:Date?
  var lastAttempt=Date.distantPast
@@ -71,9 +71,18 @@ import AppKit
   toastTask=Task{try? await Task.sleep(nanoseconds:3_500_000_000);if !Task.isCancelled{message=""}}
  }
  func reload() async{
-  guard !fetching else{return};fetching=true;defer{fetching=false}
-  do{
-   let next=try await Task.detached(priority:.utility){try Shelf.load()}.value
+  await accounts.refresh()
+  applyAccount()
+ }
+ func applyAccount(){
+   guard let next=accounts.profile?.shelf else{
+    if shelf != nil {
+     clear();notes=[];bodies=[:];tree=FolderTree();expanded=[];searchClosed=[];shelf=nil;prior=nil;filter=""
+    }
+    if !accounts.problem.isEmpty {notice=accounts.problem}
+    else {notice=accounts.connected ? "첫 동기화를 기다리고 있어요." : "삼성 계정에 로그인해 주세요."}
+    return
+   }
    if next.snapshot.updated==prior && shelf?.dir==next.dir {return}
    let switched = shelf?.dir != next.dir
    let current = switched ? nil : notes.first{$0.id==selection}
@@ -99,16 +108,14 @@ import AppKit
     if let item=notes.first(where:{$0.id==current.id}){if current.commit != item.commit{choose(item)}}
     else if selection != nil{clear()}
    }
-  } catch {
-   notice=error.localizedDescription
-   if notice.contains("로그인해") {clear();notes=[];bodies=[:];tree=FolderTree();expanded=[];searchClosed=[];shelf=nil;prior=nil}
-  }
  }
  func sync() async{
-  guard !syncing && !busy && !Self.syncingNow else{return};Self.syncingNow=true;defer{Self.syncingNow=false};syncing=true;lastAttempt=Date();Self.lastAuto=lastAttempt
-  let ok=await Task.detached(priority:.utility){(try? process(connection,["--cli","sync"])) != nil}.value
-  syncing=false;await reload()
-  if !ok{notice="오프라인 · 저장된 필기 표시 중";toast("연결 상태를 확인해 주세요.")}
+  guard !accounts.working && !busy else{return}
+  guard accounts.connected else{showAccount=true;return}
+  syncing=true;defer{syncing=false};lastAttempt=Date();Self.lastAuto=lastAttempt
+  await accounts.sync()
+  applyAccount()
+  if !accounts.problem.isEmpty{toast(accounts.problem)}
  }
  func startup()async{
   paper.change={[weak self] n in self?.page=n}
@@ -118,7 +125,7 @@ import AppKit
    try? await Task.sleep(nanoseconds:20_000_000_000)
    if Task.isCancelled{return}
    await reload()
-   if let prior,Date().timeIntervalSince(prior)>900,Date().timeIntervalSince(Self.lastAuto)>900,!busy,!syncing,NSRunningApplication.runningApplications(withBundleIdentifier:"local.samsung-cloud-notes").isEmpty{await sync()}
+   if let prior,Date().timeIntervalSince(prior)>900,Date().timeIntervalSince(Self.lastAuto)>900,!busy,!accounts.working,(accounts.profile?.legacy != true || NSRunningApplication.runningApplications(withBundleIdentifier:"local.samsung-cloud-notes").isEmpty){await sync()}
   }
  }
  func clear(){
@@ -129,7 +136,7 @@ import AppKit
   guard let shelf else{return}
   clear();reveal(n);selection=n.id;UserDefaults.standard.set(key(n.id),forKey:"lastOpened");title=n.label;busy=true;info="페이지를 준비하고 있어요. 새 PDF는 삼성 클라우드에서 처음 받을 때 몇 분 걸릴 수 있어요."
   let token=sequence
-  let work=Task.detached(priority:.userInitiated){try loadNote(shelf,n)}
+  let work=accounts.preview(shelf,n)
   opened=work
   Task{
    do{
@@ -184,6 +191,7 @@ import AppKit
  }
 }
 struct ShelfView:View{
+ @ObservedObject var accounts=Accounts.shared
  @ObservedObject var m:Reader
  var body:some View{
   VStack(alignment:.leading,spacing:12){
@@ -199,17 +207,17 @@ struct ShelfView:View{
       .help("폴더 \(m.tree.branches.count)개")
     }
     Spacer()
-    Button{Task{await m.sync()}}label:{Image(systemName:"arrow.clockwise")}.buttonStyle(.borderless).help("지금 동기화  ⌘R").disabled(m.syncing || m.busy)
+    Button{Task{await m.sync()}}label:{Image(systemName:"arrow.clockwise")}.buttonStyle(.borderless).help("지금 동기화  ⌘R").disabled(accounts.working || m.busy)
    }
    FolderSidebar(m:m)
    Divider()
    HStack{
-    if m.syncing{ProgressView().controlSize(.small)}
+    if accounts.working{ProgressView().controlSize(.small)}
     else{Image(systemName:"icloud").foregroundStyle(.secondary)}
-    Text(m.syncing ? "동기화 중…":m.notice).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+    Text(accounts.working ? accounts.progress : (accounts.problem.isEmpty ? m.notice : accounts.problem)).font(.caption).foregroundStyle(.secondary).lineLimit(3)
    }
    HStack{
-    Button("삼성 계정"){NSWorkspace.shared.open(connector)}
+    Button{m.showAccount=true}label:{Label("삼성 계정",systemImage:"person.crop.circle")}
     Spacer()
     Button("파일 열기…"){m.importFile()}
    }.controlSize(.small)
@@ -257,7 +265,7 @@ struct Study:View{
       Image(systemName:"book.pages").font(.system(size:44)).foregroundStyle(Color.accentColor)
       Text(m.info.isEmpty ? "공부할 필기를 선택하세요":m.info).font(.title3.bold())
       Text("문장은 드래그 후 ⌘C로, 그림은 ⇧⌘C로 복사할 수 있어요.").foregroundStyle(.secondary)
-      if m.shelf==nil{Button("삼성 계정 연결"){NSWorkspace.shared.open(connector)}.buttonStyle(.borderedProminent)}
+      if m.shelf==nil{Button(m.accounts.connected ? "동기화 상태 보기" : "삼성 계정 연결"){m.showAccount=true}.buttonStyle(.borderedProminent)}
      }
     }
     if m.crop != 0 {
@@ -284,11 +292,14 @@ struct Study:View{
 }
 struct ReadingWindow:View {
  @StateObject var model=Reader()
+ @ObservedObject var accounts=Accounts.shared
  var body:some View{
   HSplitView{if model.side {ShelfView(m:model)};Study(m:model)}
    .frame(minWidth:850,minHeight:530).tint(Color(red:0.83,green:0.34,blue:0.16))
    .focusedSceneObject(model)
    .navigationTitle(model.selection==nil ? "Samsung Notes for Mac Unofficial":model.title)
+   .sheet(isPresented:$model.showAccount){AccountSheet(accounts:accounts)}
+   .onChange(of:accounts.revision){_,_ in model.applyAccount()}
    .task{UpdateCenter.shared.start();await model.startup()}
  }
 }
@@ -297,6 +308,7 @@ struct ReadingCommands:Commands{
  var body:some Commands{
   CommandGroup(after:.newItem){
    Button("파일 열기…"){model?.importFile()}.keyboardShortcut("o")
+   Button("삼성 계정…"){model?.showAccount=true}.disabled(model==nil)
    Button("동기화"){Task{await model?.sync()}}.keyboardShortcut("r").disabled(model?.syncing != false || model?.busy != false)
   }
   CommandMenu("필기"){

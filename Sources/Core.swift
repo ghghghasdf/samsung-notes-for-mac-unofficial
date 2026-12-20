@@ -33,12 +33,11 @@ struct Note:Decodable,Identifiable {
 struct Catalog:Decodable {var notes:[Note];let folders:[Topic]}
 struct Snapshot:Decodable {let index:Catalog,updated:Date}
 struct Entry:Decodable {let xml:Data,revision:String}
-struct Connection:Decodable {let connection:String?,cachedNotes:Int?,lastSync:String?}
+struct Connection:Decodable {let account:String?,connection:String?,cachedNotes:Int?,lastSync:String?}
 struct Shelf {
  let dir:URL
  let snapshot:Snapshot
- static func load() throws -> Shelf {
-  let s=try JSONDecoder().decode(Connection.self,from: process(connection,["--cli","status","--json"]))
+ static func legacy(_ s:Connection) throws -> Shelf {
   guard s.connection != nil else {throw NotesError.message("삼성 계정에 로그인해 주세요.")}
   let dirs=(try? fm.contentsOfDirectory(at:support,includingPropertiesForKeys:nil))?.filter{$0.lastPathComponent.count==64} ?? []
   guard let sync=s.lastSync.flatMap({ISO8601DateFormatter().date(from:$0)}) else {throw NotesError.message("첫 동기화 중입니다. 목록이 준비되면 자동으로 표시됩니다.")}

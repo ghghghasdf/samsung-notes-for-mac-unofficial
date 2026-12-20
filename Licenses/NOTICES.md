@@ -4,7 +4,7 @@ This is an independent reader. Samsung Notes and Samsung Cloud are names used to
 
 ## Samsung Cloud Notes
 
-The helper application and portions of the drawing and text decoding code are based on [Samsung Cloud Notes](https://github.com/Clascheurduturfu/samsung-cloud-notes), release v1.2.0, commit `ec2dd657cfa12abf8b6b07c941c450cdf2922aba`. The application is packaged intact with its original notices. A copy of the MIT license is in SamsungCloudNotes-MIT.txt.
+The integrated authentication, cloud client, cache, drawing and text decoding modules and the backward-compatible helper are based on [Samsung Cloud Notes](https://github.com/Clascheurduturfu/samsung-cloud-notes), release v1.2.0, commit `ec2dd657cfa12abf8b6b07c941c450cdf2922aba`. The reader statically links selected Swift sources with a reader-specific Keychain adapter. The signed helper is packaged intact with its original notices for accounts connected in earlier versions. A copy of the MIT license is in SamsungCloudNotes-MIT.txt.
 
 ## sdocx
 

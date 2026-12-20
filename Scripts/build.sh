@@ -1,5 +1,5 @@
 #!/bin/bash
-# Assemble a standalone application from a clean source tree and two pinned helpers.
+# Assemble a standalone application from a clean source tree and pinned dependencies.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 here="$PWD"
@@ -52,8 +52,9 @@ cp "$plist" "$out/Info.plist"
 mkdir "$stage/Reader.iconset"
 (cd "$stage" && xcrun swift "$here/Scripts/Icon.swift" && iconutil -c icns Reader.iconset)
 cp "$stage/Reader.icns" "$out/Resources/"
+bash Scripts/cloud.sh "$stage"
 xcrun swiftc -parse-as-library -module-name SamsungNotesForMacUnofficial -swift-version 5 \
-  -target arm64-apple-macosx14.0 -O Sources/*.swift -o "$out/MacOS/$exe"
+  -target arm64-apple-macosx14.0 -O -I "$stage" -L "$stage" -lNotesCloud Sources/*.swift -o "$out/MacOS/$exe"
 chmod -R u+rwX,go+rX "$stage/$name.app"
 codesign --force --sign - "$stage/$name.app"
 codesign --verify --strict --deep "$stage/$name.app"
