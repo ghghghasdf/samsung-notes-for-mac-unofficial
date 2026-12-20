@@ -1,10 +1,12 @@
+<img align="right" src="docs/icon.png" width="92" alt="">
+
 # Samsung Notes for Mac Unofficial
 
 갤럭시에서 필기한 PDF와 삼성노트를 Mac에서 읽는 비공식 앱입니다. 삼성 클라우드에 동기화된 노트를 원래 폴더 구조로 탐색하고, 필요한 문장이나 그림을 선택해 복사할 수 있습니다.
 
 *An unofficial, read-only macOS viewer for Samsung Notes. Browse synced folders, read handwritten PDF annotations, and copy text or images.*
 
-**[v1.6.1 설치 파일 다운로드](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.1-arm64.dmg?raw=1)** · [SHA-256 확인](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.1-arm64.dmg.sha256) · [설치 안내](INSTALL.txt)
+**[v1.6.2 설치 파일 다운로드](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.2-arm64.dmg?raw=1)** · [SHA-256 확인](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.2-arm64.dmg.sha256) · [설치 안내](INSTALL.txt)
 
 Apple Silicon(M 시리즈) · macOS 14 이상 · 한국어 인터페이스
 
