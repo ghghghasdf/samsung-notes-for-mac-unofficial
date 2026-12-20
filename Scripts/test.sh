@@ -5,3 +5,7 @@ mkdir -p .build
 xcrun swiftc -parse-as-library -swift-version 5 -target arm64-apple-macosx14.0 \
   Sources/{Core,Ink,Pen,FolderTree}.swift Tests/ReaderChecks.swift -o .build/ReaderChecks
 .build/ReaderChecks
+
+xcrun swiftc -parse-as-library -swift-version 5 -target arm64-apple-macosx14.0 \
+  Sources/UpdateTrust.swift Tests/UpdateChecks.swift -o .build/UpdateChecks
+.build/UpdateChecks

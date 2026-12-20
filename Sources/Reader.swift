@@ -289,7 +289,7 @@ struct ReadingWindow:View {
    .frame(minWidth:850,minHeight:530).tint(Color(red:0.83,green:0.34,blue:0.16))
    .focusedSceneObject(model)
    .navigationTitle(model.selection==nil ? "Samsung Notes for Mac Unofficial":model.title)
-   .task{await model.startup()}
+   .task{UpdateCenter.shared.start();await model.startup()}
  }
 }
 struct ReadingCommands:Commands{
@@ -311,6 +311,6 @@ struct ReadingCommands:Commands{
 @main struct SamsungNotesForMacApp:App{
  var body:some Scene{
   WindowGroup("Samsung Notes for Mac Unofficial"){ReadingWindow()}.defaultSize(width:1250,height:820)
-   .commands{ReadingCommands()}
+   .commands{ReadingCommands();UpdateCommands()}
  }
 }
