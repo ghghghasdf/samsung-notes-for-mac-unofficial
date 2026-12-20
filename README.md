@@ -4,7 +4,7 @@
 
 *An unofficial, read-only macOS viewer for Samsung Notes. Browse synced folders, read handwritten PDF annotations, and copy text or images.*
 
-**[v1.6.0 설치 파일 다운로드](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.0-arm64.dmg?raw=1)** · [SHA-256 확인](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.0-arm64.dmg.sha256) · [설치 안내](INSTALL.txt)
+**[v1.6.1 설치 파일 다운로드](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.1-arm64.dmg?raw=1)** · [SHA-256 확인](https://github.com/ghghghasdf/samsung-notes-for-mac-unofficial/blob/downloads/Samsung-Notes-for-Mac-Unofficial-1.6.1-arm64.dmg.sha256) · [설치 안내](INSTALL.txt)
 
 Apple Silicon(M 시리즈) · macOS 14 이상 · 한국어 인터페이스
 

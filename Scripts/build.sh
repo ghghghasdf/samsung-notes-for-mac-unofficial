@@ -49,9 +49,15 @@ install -m 755 "$SDOCX_CLI" "$out/Helpers/sdocx-cli"
 codesign --force -s - "$out/Helpers/sdocx-cli"
 cp Licenses/*.txt Licenses/NOTICES.md "$out/Resources/"
 cp "$plist" "$out/Info.plist"
-mkdir "$stage/Reader.iconset"
-(cd "$stage" && xcrun swift "$here/Scripts/Icon.swift" && iconutil -c icns Reader.iconset)
-cp "$stage/Reader.icns" "$out/Resources/"
+# The first TabNotes launcher used the macOS applet scroll icon.
+# Generate the stock resources locally. Only the icon assets enter the reader.
+template="$stage/IconTemplate.app"
+/usr/bin/osacompile -o "$template" -e 'return'
+icons="$template/Contents/Resources"
+cp "$icons/applet.icns" "$out/Resources/"
+if [[ -f "$icons/Assets.car" ]]; then
+  cp "$icons/Assets.car" "$out/Resources/"
+fi
 bash Scripts/cloud.sh "$stage"
 xcrun swiftc -parse-as-library -module-name SamsungNotesForMacUnofficial -swift-version 5 \
   -target arm64-apple-macosx14.0 -O -I "$stage" -L "$stage" -lNotesCloud Sources/*.swift -o "$out/MacOS/$exe"

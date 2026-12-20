@@ -9,7 +9,9 @@
 	<key>CFBundleExecutable</key>
 	<string>SamsungNotesForMacUnofficial</string>
 	<key>CFBundleIconFile</key>
-	<string>Reader</string>
+	<string>applet</string>
+	<key>CFBundleIconName</key>
+	<string>applet</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.tabnotes.reader</string>
 	<key>CFBundleName</key>
@@ -17,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.6.0</string>
+	<string>1.6.1</string>
 	<key>CFBundleVersion</key>
-	<string>7</string>
+	<string>8</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>NSHighResolutionCapable</key>
